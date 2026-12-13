@@ -14,6 +14,7 @@ import com.example.evalapp_grupo12.viewmodel.LoginViewModel
 import com.example.evalapp_grupo12.viewmodel.RegistroViewModel
 import com.example.evalapp_grupo12.viewmodel.RubricaViewModel
 import com.example.evalapp_grupo12.viewmodel.SesionViewModel
+import com.example.evalapp_grupo12.viewmodel.UsuariosViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -52,6 +53,7 @@ class FactoryTest {
         assertNotNull(LoginViewModel.Factory(usuarios).create(LoginViewModel::class.java))
         assertNotNull(RegistroViewModel.Factory(usuarios).create(RegistroViewModel::class.java))
         assertNotNull(EditarUsuarioViewModel.Factory(usuarios).create(EditarUsuarioViewModel::class.java))
+        assertNotNull(UsuariosViewModel.Factory(usuarios).create(UsuariosViewModel::class.java))
     }
 
     @Test
@@ -66,5 +68,6 @@ class FactoryTest {
         assertThrows(IllegalArgumentException::class.java) { LoginViewModel.Factory(usuarios).create(otro) }
         assertThrows(IllegalArgumentException::class.java) { RegistroViewModel.Factory(usuarios).create(otro) }
         assertThrows(IllegalArgumentException::class.java) { EditarUsuarioViewModel.Factory(usuarios).create(otro) }
+        assertThrows(IllegalArgumentException::class.java) { UsuariosViewModel.Factory(usuarios).create(otro) }
     }
 }

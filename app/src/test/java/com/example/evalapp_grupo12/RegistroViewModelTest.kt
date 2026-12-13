@@ -19,7 +19,7 @@ class RegistroViewModelTest {
         viewModel.onCorreoChange("ana@demo.cl")
         viewModel.onClaveChange("clave123")
         viewModel.onConfirmarClaveChange("clave123")
-        viewModel.onRolChange("Docente")
+        viewModel.onRolChange("Evaluador")
     }
 
     @Test
@@ -58,7 +58,7 @@ class RegistroViewModelTest {
 
         assertTrue(viewModel.registrar())
         assertEquals(1, dao.usuarios.size)
-        assertEquals("Docente", dao.usuarios[0].rol)
+        assertEquals("Evaluador", dao.usuarios[0].rol)
         assertEquals("", viewModel.estado.value.nombre)
     }
 
