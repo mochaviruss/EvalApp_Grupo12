@@ -19,6 +19,7 @@ import org.junit.Test
 class EvaluacionViewModelTest {
 
     private val api = FakeApiService()
+    private val local = FakeLocalDao()
 
     @Before
     fun preparar() {
@@ -30,7 +31,7 @@ class EvaluacionViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun crearViewModel() = EvaluacionViewModel(EvaluacionRepository(api))
+    private fun crearViewModel() = EvaluacionViewModel(EvaluacionRepository(api, local))
 
     @Test
     fun alCrearseCargaLasEvaluaciones() {
@@ -101,5 +102,18 @@ class EvaluacionViewModelTest {
         assertEquals("No se pudo eliminar. Revisa que el microservicio esté encendido.", viewModel.estado.value.error)
         assertEquals(1, viewModel.estado.value.evaluaciones.size)
         assertFalse(viewModel.estado.value.procesando)
+    }
+
+    @Test
+    fun sinConexionMuestraLasEvaluacionesGuardadasYLasPendientes() {
+        local.evaluaciones = listOf(DatosPrueba.evaluacion())
+        local.agregarPendiente(DatosPrueba.evaluacion(id = 0))
+        api.servidorApagado = true
+
+        val estado = crearViewModel().estado.value
+
+        assertEquals(1, estado.evaluaciones.size)
+        assertEquals(1, estado.pendientes.size)
+        assertEquals("Sin conexión: se muestran las evaluaciones guardadas en el celular.", estado.error)
     }
 }

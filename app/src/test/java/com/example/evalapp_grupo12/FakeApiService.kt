@@ -12,10 +12,13 @@ class FakeApiService : ApiService {
     val rubricas = mutableMapOf<Long, Rubrica>()
     val evaluaciones = mutableMapOf<Long, Evaluacion>()
     var servidorApagado = false
+    var errorDelServidor = false
+    var creacionesAntesDeCaerse = -1
     private var siguienteId = 100L
 
     private fun revisarServidor() {
         if (servidorApagado) throw IOException("El microservicio no responde")
+        if (errorDelServidor) throw IllegalStateException("Error 500 del microservicio")
     }
 
     override suspend fun listarAlumnos(): List<Alumno> {
@@ -71,6 +74,8 @@ class FakeApiService : ApiService {
 
     override suspend fun crearEvaluacion(evaluacion: Evaluacion): Evaluacion {
         revisarServidor()
+        if (creacionesAntesDeCaerse == 0) throw IOException("Se cortó la conexión")
+        creacionesAntesDeCaerse--
         val nueva = evaluacion.copy(id = siguienteId++)
         evaluaciones[nueva.id] = nueva
         return nueva

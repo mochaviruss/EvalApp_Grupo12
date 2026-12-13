@@ -22,6 +22,7 @@ import org.junit.Test
 class EvaluarViewModelTest {
 
     private val api = FakeApiService()
+    private val local = FakeLocalDao()
 
     @Before
     fun preparar() {
@@ -33,7 +34,7 @@ class EvaluarViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun crearViewModel() = EvaluarViewModel(EvaluacionRepository(api))
+    private fun crearViewModel() = EvaluarViewModel(EvaluacionRepository(api, local))
 
     private fun prepararEvaluacion(viewModel: EvaluarViewModel) {
         viewModel.seleccionarCurso("Sección A")
@@ -277,20 +278,56 @@ class EvaluarViewModelTest {
     }
 
     @Test
-    fun enviarConElServidorApagadoMuestraErrorYNoBorraLoEvaluado() {
+    fun enviarSinConexionGuardaLaEvaluacionEnElCelular() {
         api.servidorApagado = true
+        val viewModel = crearViewModel()
+        prepararEvaluacion(viewModel)
+        evaluarTodo(viewModel, DatosPrueba.aceptable)
+        var mensaje = ""
+
+        viewModel.enviar("Evaluador Demo") { mensaje = it }
+
+        assertEquals(
+            "Sin conexión: la evaluación quedó guardada en el celular y se subirá sola cuando vuelva la conexión.",
+            mensaje
+        )
+        assertTrue(api.evaluaciones.isEmpty())
+        assertEquals(1, local.pendientes.size)
+        assertEquals("Camila Rojas Soto", local.pendientes[0].evaluacion.alumno)
+        assertTrue(viewModel.estado.value.criterios.isEmpty())
+    }
+
+    @Test
+    fun enviarGrupoSiSeCortaLaConexionGuardaSoloLasQueFaltan() {
+        api.creacionesAntesDeCaerse = 1
+        val viewModel = crearViewModel()
+        prepararEvaluacion(viewModel)
+        viewModel.cambiarSeleccionAlumno(DatosPrueba.diego)
+        evaluarTodo(viewModel, DatosPrueba.logrado)
+
+        viewModel.enviar("Evaluador Demo") {}
+
+        assertEquals(1, api.evaluaciones.size)
+        assertEquals(1, local.pendientes.size)
+        assertEquals("Diego Muñoz Vera", local.pendientes[0].evaluacion.alumno)
+    }
+
+    @Test
+    fun enviarConErrorDelServidorMuestraErrorYNoBorraLoEvaluado() {
+        api.errorDelServidor = true
         val viewModel = crearViewModel()
         prepararEvaluacion(viewModel)
         evaluarTodo(viewModel, DatosPrueba.aceptable)
         var termino = false
 
-        viewModel.enviar("Instructor Demo") { termino = true }
+        viewModel.enviar("Evaluador Demo") { termino = true }
 
         val estado = viewModel.estado.value
         assertFalse(termino)
         assertEquals("No se pudo enviar la evaluación. Revisa que el microservicio esté encendido.", estado.error)
         assertFalse(estado.procesando)
         assertEquals(4, estado.criteriosEvaluados)
+        assertTrue(local.pendientes.isEmpty())
     }
 
     @Test

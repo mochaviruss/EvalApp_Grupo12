@@ -19,6 +19,7 @@ import org.junit.Test
 class RubricaViewModelTest {
 
     private val api = FakeApiService()
+    private val local = FakeLocalDao()
 
     @Before
     fun preparar() {
@@ -30,7 +31,7 @@ class RubricaViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun crearViewModel() = RubricaViewModel(RubricaRepository(api))
+    private fun crearViewModel() = RubricaViewModel(RubricaRepository(api, local))
 
     private fun llenarFormulario(viewModel: RubricaViewModel) {
         viewModel.cambiarNombre("Informe de laboratorio")
@@ -310,5 +311,16 @@ class RubricaViewModelTest {
         viewModel.eliminar(7)
 
         assertEquals("No se pudo eliminar la rúbrica. Revisa que el microservicio esté encendido.", viewModel.estado.value.error)
+    }
+
+    @Test
+    fun sinConexionMuestraLasRubricasGuardadasEnElCelular() {
+        local.rubricas = listOf(DatosPrueba.rubrica)
+        api.servidorApagado = true
+
+        val estado = crearViewModel().estado.value
+
+        assertEquals(listOf(DatosPrueba.rubrica), estado.rubricas)
+        assertEquals("Sin conexión: se muestran las rúbricas guardadas en el celular.", estado.error)
     }
 }

@@ -11,7 +11,8 @@ import org.junit.Test
 class AlumnoRepositoryTest {
 
     private val api = FakeApiService()
-    private val repository = AlumnoRepository(api)
+    private val local = FakeLocalDao()
+    private val repository = AlumnoRepository(api, local)
 
     @Test
     fun listarTraeLosAlumnosDelMicroservicio() = runBlocking {
@@ -56,5 +57,14 @@ class AlumnoRepositoryTest {
         repository.eliminar(1)
 
         assertTrue(api.alumnos.isEmpty())
+    }
+
+    @Test
+    fun listarGuardaUnaCopiaEnElCelular() = runBlocking {
+        api.alumnos[1] = DatosPrueba.camila
+
+        repository.listar()
+
+        assertEquals(listOf(DatosPrueba.camila), repository.listarGuardados())
     }
 }
