@@ -40,7 +40,14 @@ class ValidacionesTest {
     @Test
     fun rolSinElegir() {
         assertEquals("Selecciona un rol", Validaciones.validarRol(""))
-        assertNull(Validaciones.validarRol("Docente"))
+        assertNull(Validaciones.validarRol("Evaluador"))
+        assertNull(Validaciones.validarRol("Estudiante"))
+    }
+
+    @Test
+    fun alRegistrarseNoSePuedeElegirAdministradorNiCoordinador() {
+        assertEquals("Selecciona un rol", Validaciones.validarRol("Administrador"))
+        assertEquals("Selecciona un rol", Validaciones.validarRol("Coordinador"))
     }
 
     @Test

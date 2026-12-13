@@ -122,7 +122,9 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "Usuarios de prueba (contraseña demo123):\ninstructor@demo.cl\ndocente@demo.cl",
+            text = "Usuarios de prueba (contraseña demo123):\n" +
+                    "admin@demo.cl · coordinador@demo.cl\n" +
+                    "evaluador@demo.cl · estudiante@demo.cl",
             style = MaterialTheme.typography.bodySmall
         )
     }

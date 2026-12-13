@@ -56,6 +56,7 @@ fun DetalleEvaluacionScreen(
 
     val usuarioActual = usuario ?: return
     val evaluacion = estado.seleccionada ?: return
+    val permisos = usuarioActual.permisos()
 
     MenuApp(navController, usuarioActual, "Detalle de evaluación") {
         val porcentaje = CalculadoraNota.calcularPorcentaje(evaluacion.puntaje, evaluacion.puntajeMaximo)
@@ -141,23 +142,27 @@ fun DetalleEvaluacionScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    onClick = {
-                        evaluarViewModel.editar(evaluacion)
-                        navController.navigate("aplicar_rubrica")
-                    },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Filled.Edit, contentDescription = null)
-                    Text(" Editar")
+                if (permisos.puedeEvaluar()) {
+                    Button(
+                        onClick = {
+                            evaluarViewModel.editar(evaluacion)
+                            navController.navigate("aplicar_rubrica")
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(Icons.Filled.Edit, contentDescription = null)
+                        Text(" Editar")
+                    }
                 }
-                Button(
-                    onClick = { mostrarConfirmacion = true },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Filled.Delete, contentDescription = null)
-                    Text(" Eliminar")
+                if (permisos.puedeEliminarEvaluaciones()) {
+                    Button(
+                        onClick = { mostrarConfirmacion = true },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(Icons.Filled.Delete, contentDescription = null)
+                        Text(" Eliminar")
+                    }
                 }
             }
 

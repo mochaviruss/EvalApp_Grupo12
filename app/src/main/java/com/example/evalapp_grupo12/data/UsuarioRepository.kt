@@ -13,8 +13,16 @@ class UsuarioRepository(private val dao: UsuarioDao) {
     fun buscarUsuario(correo: String, clave: String): Usuario? =
         dao.buscarUsuario(normalizarCorreo(correo), clave)
 
+    fun buscarPorCorreo(correo: String): Usuario? = dao.buscarPorCorreo(normalizarCorreo(correo))
+
+    fun listar(): List<Usuario> = dao.listar()
+
     fun actualizar(usuario: Usuario) {
         dao.actualizar(usuario.copy(nombre = usuario.nombre.trim()))
+    }
+
+    fun eliminar(id: Int) {
+        dao.eliminar(id)
     }
 
     private fun normalizarCorreo(correo: String): String = correo.trim().lowercase()

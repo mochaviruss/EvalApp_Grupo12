@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.UploadFile
@@ -35,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.evalapp_grupo12.model.Rol
 import com.example.evalapp_grupo12.model.Usuario
 import kotlinx.coroutines.launch
 
@@ -52,6 +54,15 @@ val secciones = listOf(
     Seccion("Alumnos", "alumnos", Icons.Filled.Groups)
 )
 
+fun seccionesPara(rol: Rol): List<Seccion> = secciones.filter {
+    when (it.ruta) {
+        "evaluar" -> rol.puedeEvaluar()
+        "rubricas" -> rol.puedeVerRubricas()
+        "alumnos" -> rol.puedeEditarAlumnos()
+        else -> true
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MenuApp(
@@ -62,6 +73,8 @@ fun MenuApp(
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val permisos = usuario.permisos()
+    val seccionesUsuario = seccionesPara(permisos)
 
     fun irA(ruta: String) {
         scope.launch { drawerState.close() }
@@ -76,13 +89,16 @@ fun MenuApp(
         drawerContent = {
             ModalDrawerSheet {
                 Text("Menú", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp))
+                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    ImagenPerfil(usuario.foto, 64.dp)
+                }
                 Text(
                     text = "${usuario.nombre}\n${usuario.correo}\n${usuario.rol}",
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
-                for (seccion in secciones) {
+                for (seccion in seccionesUsuario) {
                     NavigationDrawerItem(
                         label = { Text(seccion.titulo) },
                         icon = { Icon(seccion.icono, contentDescription = null) },
@@ -93,18 +109,28 @@ fun MenuApp(
 
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
-                NavigationDrawerItem(
-                    label = { Text("Mis documentos") },
-                    icon = { Icon(Icons.Filled.Folder, contentDescription = null) },
-                    selected = titulo == "Mis documentos",
-                    onClick = { irA("documentos") }
-                )
-                NavigationDrawerItem(
-                    label = { Text("Cargar documento") },
-                    icon = { Icon(Icons.Filled.UploadFile, contentDescription = null) },
-                    selected = false,
-                    onClick = { irA("cargar") }
-                )
+                if (permisos.puedeUsarDocumentos()) {
+                    NavigationDrawerItem(
+                        label = { Text("Mis documentos") },
+                        icon = { Icon(Icons.Filled.Folder, contentDescription = null) },
+                        selected = titulo == "Mis documentos",
+                        onClick = { irA("documentos") }
+                    )
+                    NavigationDrawerItem(
+                        label = { Text("Cargar documento") },
+                        icon = { Icon(Icons.Filled.UploadFile, contentDescription = null) },
+                        selected = false,
+                        onClick = { irA("cargar") }
+                    )
+                }
+                if (permisos.puedeAdministrarUsuarios()) {
+                    NavigationDrawerItem(
+                        label = { Text("Usuarios") },
+                        icon = { Icon(Icons.Filled.ManageAccounts, contentDescription = null) },
+                        selected = titulo == "Usuarios",
+                        onClick = { irA("usuarios") }
+                    )
+                }
                 NavigationDrawerItem(
                     label = { Text("Editar mis datos") },
                     icon = { Icon(Icons.Filled.Person, contentDescription = null) },
@@ -150,7 +176,7 @@ fun MenuApp(
             },
             bottomBar = {
                 NavigationBar {
-                    for (seccion in secciones) {
+                    for (seccion in seccionesUsuario) {
                         NavigationBarItem(
                             selected = titulo == seccion.titulo,
                             onClick = { irA(seccion.ruta) },

@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.evalapp_grupo12.model.Roles
 import com.example.evalapp_grupo12.viewmodel.RegistroViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -142,18 +143,18 @@ fun RegistroScreen(
             Text("Rol", style = MaterialTheme.typography.titleMedium)
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(
-                    selected = estado.rol == "Docente",
-                    onClick = { viewModel.onRolChange("Docente") }
-                )
-                Text("Docente")
-
-                RadioButton(
-                    selected = estado.rol == "Instructor",
-                    onClick = { viewModel.onRolChange("Instructor") }
-                )
-                Text("Instructor")
+                for (rol in Roles.paraRegistro) {
+                    RadioButton(
+                        selected = estado.rol == rol,
+                        onClick = { viewModel.onRolChange(rol) }
+                    )
+                    Text(rol)
+                }
             }
+            Text(
+                text = "Los roles Coordinador y Administrador los asigna un administrador.",
+                style = MaterialTheme.typography.bodySmall
+            )
 
             estado.errores.rol?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 

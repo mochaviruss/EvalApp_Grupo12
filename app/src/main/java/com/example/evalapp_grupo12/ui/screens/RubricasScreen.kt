@@ -51,6 +51,7 @@ fun RubricasScreen(
     var rubricaAEliminar by remember { mutableStateOf<Rubrica?>(null) }
 
     val usuarioActual = usuario ?: return
+    val puedeEditar = usuarioActual.permisos().puedeEditarRubricas()
 
     LaunchedEffect(Unit) {
         rubricaViewModel.cargarRubricas()
@@ -62,16 +63,18 @@ fun RubricasScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item {
-                Button(
-                    onClick = {
-                        rubricaViewModel.nuevaRubrica()
-                        navController.navigate("editar_rubrica")
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Filled.Add, contentDescription = null)
-                    Text(" Nueva rúbrica")
+            if (puedeEditar) {
+                item {
+                    Button(
+                        onClick = {
+                            rubricaViewModel.nuevaRubrica()
+                            navController.navigate("editar_rubrica")
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Filled.Add, contentDescription = null)
+                        Text(" Nueva rúbrica")
+                    }
                 }
             }
 
@@ -87,7 +90,7 @@ fun RubricasScreen(
                         CircularProgressIndicator()
                     }
                     if (estado.rubricas.isEmpty() && !estado.cargando) {
-                        Text("No hay rúbricas. Toca Nueva rúbrica para crear una.")
+                        Text("No hay rúbricas todavía.")
                     }
                 }
             }
@@ -127,21 +130,23 @@ fun RubricasScreen(
                             style = MaterialTheme.typography.bodySmall
                         )
 
-                        Row {
-                            TextButton(onClick = {
-                                rubricaViewModel.seleccionarParaEditar(rubrica)
-                                navController.navigate("editar_rubrica")
-                            }) {
-                                Icon(Icons.Filled.Edit, contentDescription = null)
-                                Text(" Editar")
-                            }
-                            TextButton(onClick = { rubricaAEliminar = rubrica }) {
-                                Icon(
-                                    Icons.Filled.Delete,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error
-                                )
-                                Text(" Eliminar", color = MaterialTheme.colorScheme.error)
+                        if (puedeEditar) {
+                            Row {
+                                TextButton(onClick = {
+                                    rubricaViewModel.seleccionarParaEditar(rubrica)
+                                    navController.navigate("editar_rubrica")
+                                }) {
+                                    Icon(Icons.Filled.Edit, contentDescription = null)
+                                    Text(" Editar")
+                                }
+                                TextButton(onClick = { rubricaAEliminar = rubrica }) {
+                                    Icon(
+                                        Icons.Filled.Delete,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.error
+                                    )
+                                    Text(" Eliminar", color = MaterialTheme.colorScheme.error)
+                                }
                             }
                         }
                     }

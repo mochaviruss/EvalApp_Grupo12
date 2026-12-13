@@ -52,6 +52,13 @@ fun DocumentoCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = documento.titulo, fontWeight = FontWeight.Bold)
                 Text(text = documento.tipo)
+                if (documento.rubricaId != 0L) {
+                    Text(
+                        text = "Usado como rúbrica en Evaluar",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
 
             IconButton(onClick = onVer) {
