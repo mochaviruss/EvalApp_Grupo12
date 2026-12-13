@@ -11,6 +11,7 @@ import com.example.evalapp_grupo12.viewmodel.EditarUsuarioViewModel
 import com.example.evalapp_grupo12.viewmodel.EvaluacionViewModel
 import com.example.evalapp_grupo12.viewmodel.EvaluarViewModel
 import com.example.evalapp_grupo12.viewmodel.LoginViewModel
+import com.example.evalapp_grupo12.viewmodel.RecuperarClaveViewModel
 import com.example.evalapp_grupo12.viewmodel.RegistroViewModel
 import com.example.evalapp_grupo12.viewmodel.RubricaViewModel
 import com.example.evalapp_grupo12.viewmodel.SesionViewModel
@@ -54,6 +55,7 @@ class FactoryTest {
         assertNotNull(RegistroViewModel.Factory(usuarios).create(RegistroViewModel::class.java))
         assertNotNull(EditarUsuarioViewModel.Factory(usuarios).create(EditarUsuarioViewModel::class.java))
         assertNotNull(UsuariosViewModel.Factory(usuarios).create(UsuariosViewModel::class.java))
+        assertNotNull(RecuperarClaveViewModel.Factory(usuarios).create(RecuperarClaveViewModel::class.java))
     }
 
     @Test
@@ -69,5 +71,6 @@ class FactoryTest {
         assertThrows(IllegalArgumentException::class.java) { RegistroViewModel.Factory(usuarios).create(otro) }
         assertThrows(IllegalArgumentException::class.java) { EditarUsuarioViewModel.Factory(usuarios).create(otro) }
         assertThrows(IllegalArgumentException::class.java) { UsuariosViewModel.Factory(usuarios).create(otro) }
+        assertThrows(IllegalArgumentException::class.java) { RecuperarClaveViewModel.Factory(usuarios).create(otro) }
     }
 }
