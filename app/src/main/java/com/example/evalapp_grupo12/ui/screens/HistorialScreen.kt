@@ -26,9 +26,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.example.evalapp_grupo12.data.Sincronizacion
 import com.example.evalapp_grupo12.ui.components.EvaluacionCard
 import com.example.evalapp_grupo12.ui.components.MenuApp
 import com.example.evalapp_grupo12.viewmodel.EvaluacionViewModel
@@ -43,10 +46,12 @@ fun HistorialScreen(
     val usuario by sesionViewModel.usuario.collectAsState()
     val estado by evaluacionViewModel.estado.collectAsStateWithLifecycle()
     var busqueda by remember { mutableStateOf("") }
+    val contexto = LocalContext.current
+    val subidas by remember { Sincronizacion.subidasTerminadas(contexto) }.collectAsState(initial = 0)
 
     val usuarioActual = usuario ?: return
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(subidas) {
         evaluacionViewModel.cargarEvaluaciones()
     }
 
@@ -85,6 +90,17 @@ fun HistorialScreen(
 
                 estado.error?.let {
                     Text(it, color = MaterialTheme.colorScheme.error)
+                }
+
+                if (estado.pendientes.isNotEmpty()) {
+                    Text(
+                        text = "Guardadas en el celular, esperando conexión:",
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                    for (pendiente in estado.pendientes) {
+                        Text("• ${pendiente.alumno} - ${pendiente.rubrica} - nota ${pendiente.nota}")
+                    }
                 }
             }
 

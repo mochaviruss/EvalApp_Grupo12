@@ -4,7 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
-class BaseDatos(context: Context) : SQLiteOpenHelper(context, "evalapp.db", null, 2) {
+class BaseDatos(context: Context) : SQLiteOpenHelper(context, "evalapp.db", null, 3) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -26,6 +26,31 @@ class BaseDatos(context: Context) : SQLiteOpenHelper(context, "evalapp.db", null
         )
 
         db.execSQL(
+            "CREATE TABLE alumno (" +
+                    "id INTEGER PRIMARY KEY, " +
+                    "nombre TEXT, " +
+                    "curso TEXT)"
+        )
+
+        db.execSQL(
+            "CREATE TABLE rubrica (" +
+                    "id INTEGER PRIMARY KEY, " +
+                    "datos TEXT)"
+        )
+
+        db.execSQL(
+            "CREATE TABLE evaluacion (" +
+                    "id INTEGER PRIMARY KEY, " +
+                    "datos TEXT)"
+        )
+
+        db.execSQL(
+            "CREATE TABLE evaluacion_pendiente (" +
+                    "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                    "datos TEXT)"
+        )
+
+        db.execSQL(
             "INSERT INTO usuario (nombre, correo, clave, rol) " +
                     "VALUES ('Instructor Demo', 'instructor@demo.cl', 'demo123', 'Instructor')"
         )
@@ -39,6 +64,10 @@ class BaseDatos(context: Context) : SQLiteOpenHelper(context, "evalapp.db", null
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         db.execSQL("DROP TABLE IF EXISTS usuario")
         db.execSQL("DROP TABLE IF EXISTS documento")
+        db.execSQL("DROP TABLE IF EXISTS alumno")
+        db.execSQL("DROP TABLE IF EXISTS rubrica")
+        db.execSQL("DROP TABLE IF EXISTS evaluacion")
+        db.execSQL("DROP TABLE IF EXISTS evaluacion_pendiente")
         onCreate(db)
     }
 }

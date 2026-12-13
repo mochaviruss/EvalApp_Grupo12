@@ -29,8 +29,14 @@ class AlumnoViewModel(private val repository: AlumnoRepository) : ViewModel() {
                 val alumnos = repository.listar()
                 _estado.update { it.copy(alumnos = alumnos, cursos = cursosDe(alumnos), cargando = false) }
             } catch (e: Exception) {
+                val guardados = repository.listarGuardados()
+                val error = if (guardados.isEmpty()) {
+                    "No se pudieron cargar los alumnos. Revisa que el microservicio esté encendido."
+                } else {
+                    "Sin conexión: se muestran los alumnos guardados en el celular."
+                }
                 _estado.update {
-                    it.copy(cargando = false, error = "No se pudieron cargar los alumnos. Revisa que el microservicio esté encendido.")
+                    it.copy(alumnos = guardados, cursos = cursosDe(guardados), cargando = false, error = error)
                 }
             }
         }

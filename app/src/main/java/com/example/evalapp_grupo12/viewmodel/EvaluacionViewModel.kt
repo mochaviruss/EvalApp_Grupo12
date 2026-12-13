@@ -22,16 +22,20 @@ class EvaluacionViewModel(private val repository: EvaluacionRepository) : ViewMo
     }
 
     fun cargarEvaluaciones() {
-        _estado.update { it.copy(cargando = true, error = null) }
+        _estado.update { it.copy(cargando = true, error = null, pendientes = repository.listarPendientes()) }
 
         viewModelScope.launch {
             try {
                 val evaluaciones = repository.listar()
                 _estado.update { it.copy(evaluaciones = evaluaciones, cargando = false) }
             } catch (e: Exception) {
-                _estado.update {
-                    it.copy(cargando = false, error = "No se pudieron cargar las evaluaciones. Revisa que el microservicio esté encendido.")
+                val guardadas = repository.listarGuardadas()
+                val error = if (guardadas.isEmpty()) {
+                    "No se pudieron cargar las evaluaciones. Revisa que el microservicio esté encendido."
+                } else {
+                    "Sin conexión: se muestran las evaluaciones guardadas en el celular."
                 }
+                _estado.update { it.copy(evaluaciones = guardadas, cargando = false, error = error) }
             }
         }
     }

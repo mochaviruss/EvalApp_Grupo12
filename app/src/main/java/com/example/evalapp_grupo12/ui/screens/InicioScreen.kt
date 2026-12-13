@@ -4,7 +4,12 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.Button
@@ -43,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.example.evalapp_grupo12.data.Sincronizacion
 import com.example.evalapp_grupo12.logic.CalculadoraNota
 import com.example.evalapp_grupo12.ui.components.MenuApp
 import com.example.evalapp_grupo12.viewmodel.ClimaViewModel
@@ -64,9 +71,11 @@ fun InicioScreen(
     var mostrarAyuda by remember { mutableStateOf(false) }
     val contexto = LocalContext.current
 
+    val subidas by remember { Sincronizacion.subidasTerminadas(contexto) }.collectAsState(initial = 0)
+
     val usuarioActual = usuario ?: return
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(subidas) {
         evaluacionViewModel.cargarEvaluaciones()
     }
 
@@ -103,6 +112,36 @@ fun InicioScreen(
             }
 
             Spacer(modifier = Modifier.height(16.dp))
+
+            AnimatedVisibility(
+                visible = estado.pendientes.isNotEmpty(),
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically()
+            ) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Filled.CloudUpload, contentDescription = null)
+                        Column(modifier = Modifier.padding(start = 12.dp)) {
+                            Text(
+                                text = "${estado.pendientes.size} evaluación(es) guardadas en el celular",
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "Se subirán solas cuando vuelva la conexión.",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+            }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ResumenCard("Evaluaciones", "${estado.evaluaciones.size}", Modifier.weight(1f))
@@ -226,6 +265,7 @@ fun InicioScreen(
                         Text("5. Cuando estén todos los criterios, toca Enviar.")
                         Text("6. En Rúbricas y Alumnos puedes crear, editar y eliminar.")
                         Text("7. Los documentos están en el menú lateral.")
+                        Text("8. Sin conexión puedes evaluar igual: se guarda en el celular y se sube sola después.")
                     }
 
                     TextButton(onClick = {

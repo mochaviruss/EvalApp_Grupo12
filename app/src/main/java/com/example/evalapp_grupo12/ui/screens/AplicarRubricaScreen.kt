@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.example.evalapp_grupo12.data.Sincronizacion
 import com.example.evalapp_grupo12.logic.CalculadoraNota
 import com.example.evalapp_grupo12.ui.components.MenuApp
 import com.example.evalapp_grupo12.viewmodel.EvaluarViewModel
@@ -171,6 +172,7 @@ fun AplicarRubricaScreen(
                 Button(
                     onClick = {
                         evaluarViewModel.enviar(usuarioActual.nombre) { mensaje ->
+                            Sincronizacion.programar(contexto)
                             Toast.makeText(contexto, mensaje, Toast.LENGTH_LONG).show()
                             navController.popBackStack("inicio", false)
                         }

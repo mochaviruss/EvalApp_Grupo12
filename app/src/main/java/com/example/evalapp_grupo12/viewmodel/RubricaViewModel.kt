@@ -33,9 +33,13 @@ class RubricaViewModel(private val repository: RubricaRepository) : ViewModel() 
                 val rubricas = repository.listar()
                 _estado.update { it.copy(rubricas = rubricas, cargando = false) }
             } catch (e: Exception) {
-                _estado.update {
-                    it.copy(cargando = false, error = "No se pudieron cargar las rúbricas. Revisa que el microservicio esté encendido.")
+                val guardadas = repository.listarGuardadas()
+                val error = if (guardadas.isEmpty()) {
+                    "No se pudieron cargar las rúbricas. Revisa que el microservicio esté encendido."
+                } else {
+                    "Sin conexión: se muestran las rúbricas guardadas en el celular."
                 }
+                _estado.update { it.copy(rubricas = guardadas, cargando = false, error = error) }
             }
         }
     }
