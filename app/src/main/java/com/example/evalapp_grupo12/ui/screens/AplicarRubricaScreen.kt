@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -24,7 +25,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -37,18 +40,27 @@ import androidx.navigation.NavController
 import com.example.evalapp_grupo12.data.Sincronizacion
 import com.example.evalapp_grupo12.logic.CalculadoraNota
 import com.example.evalapp_grupo12.ui.components.MenuApp
+import com.example.evalapp_grupo12.viewmodel.DocumentoViewModel
 import com.example.evalapp_grupo12.viewmodel.EvaluarViewModel
 import com.example.evalapp_grupo12.viewmodel.SesionViewModel
+import com.example.evalapp_grupo12.viewmodel.VisorViewModel
 
 @Composable
 fun AplicarRubricaScreen(
     navController: NavController,
     sesionViewModel: SesionViewModel,
-    evaluarViewModel: EvaluarViewModel
+    evaluarViewModel: EvaluarViewModel,
+    documentoViewModel: DocumentoViewModel,
+    visorViewModel: VisorViewModel
 ) {
     val usuario by sesionViewModel.usuario.collectAsState()
     val estado by evaluarViewModel.estado.collectAsStateWithLifecycle()
+    val documentoRubrica by documentoViewModel.documentoRubrica.collectAsState()
     val contexto = LocalContext.current
+
+    LaunchedEffect(estado.rubricaId) {
+        documentoViewModel.cargarDocumentoDeRubrica(estado.rubricaId)
+    }
 
     val usuarioActual = usuario ?: return
     val faltan = estado.criterios.size - estado.criteriosEvaluados
@@ -103,6 +115,17 @@ fun AplicarRubricaScreen(
             ) {
                 if (estado.criterios.isEmpty()) {
                     Text("Primero elige el curso, los alumnos y la rúbrica en Evaluar.")
+                }
+
+                val documento = documentoRubrica
+                if (documento != null) {
+                    TextButton(onClick = {
+                        visorViewModel.verDocumento(documento)
+                        navController.navigate("visor")
+                    }) {
+                        Icon(Icons.Filled.Description, contentDescription = null)
+                        Text(" Ver rúbrica en ${documento.tipo}")
+                    }
                 }
 
                 estado.criterios.forEachIndexed { indice, criterio ->

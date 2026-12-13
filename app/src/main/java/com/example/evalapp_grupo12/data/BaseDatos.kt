@@ -4,7 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
-class BaseDatos(context: Context) : SQLiteOpenHelper(context, "evalapp.db", null, 3) {
+class BaseDatos(context: Context) : SQLiteOpenHelper(context, "evalapp.db", null, 4) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -13,7 +13,8 @@ class BaseDatos(context: Context) : SQLiteOpenHelper(context, "evalapp.db", null
                     "nombre TEXT, " +
                     "correo TEXT, " +
                     "clave TEXT, " +
-                    "rol TEXT)"
+                    "rol TEXT, " +
+                    "foto TEXT)"
         )
 
         db.execSQL(
@@ -22,7 +23,8 @@ class BaseDatos(context: Context) : SQLiteOpenHelper(context, "evalapp.db", null
                     "usuario_id INTEGER, " +
                     "titulo TEXT, " +
                     "tipo TEXT, " +
-                    "uri TEXT)"
+                    "uri TEXT, " +
+                    "rubrica_id INTEGER)"
         )
 
         db.execSQL(
@@ -51,13 +53,23 @@ class BaseDatos(context: Context) : SQLiteOpenHelper(context, "evalapp.db", null
         )
 
         db.execSQL(
-            "INSERT INTO usuario (nombre, correo, clave, rol) " +
-                    "VALUES ('Instructor Demo', 'instructor@demo.cl', 'demo123', 'Instructor')"
+            "INSERT INTO usuario (nombre, correo, clave, rol, foto) " +
+                    "VALUES ('Administrador Demo', 'admin@demo.cl', 'demo123', 'Administrador', '')"
         )
 
         db.execSQL(
-            "INSERT INTO usuario (nombre, correo, clave, rol) " +
-                    "VALUES ('Docente Demo', 'docente@demo.cl', 'demo123', 'Docente')"
+            "INSERT INTO usuario (nombre, correo, clave, rol, foto) " +
+                    "VALUES ('Coordinador Demo', 'coordinador@demo.cl', 'demo123', 'Coordinador', '')"
+        )
+
+        db.execSQL(
+            "INSERT INTO usuario (nombre, correo, clave, rol, foto) " +
+                    "VALUES ('Evaluador Demo', 'evaluador@demo.cl', 'demo123', 'Evaluador', '')"
+        )
+
+        db.execSQL(
+            "INSERT INTO usuario (nombre, correo, clave, rol, foto) " +
+                    "VALUES ('Camila Rojas Soto', 'estudiante@demo.cl', 'demo123', 'Estudiante', '')"
         )
     }
 

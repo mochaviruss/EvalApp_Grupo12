@@ -50,12 +50,14 @@ fun HistorialScreen(
     val subidas by remember { Sincronizacion.subidasTerminadas(contexto) }.collectAsState(initial = 0)
 
     val usuarioActual = usuario ?: return
+    val permisos = usuarioActual.permisos()
 
     LaunchedEffect(subidas) {
         evaluacionViewModel.cargarEvaluaciones()
     }
 
-    val filtradas = estado.evaluaciones.filter {
+    val visibles = permisos.evaluacionesVisibles(estado.evaluaciones, usuarioActual.nombre)
+    val filtradas = visibles.filter {
         it.alumno.contains(busqueda, ignoreCase = true) ||
                 it.curso.contains(busqueda, ignoreCase = true) ||
                 it.rubrica.contains(busqueda, ignoreCase = true)
@@ -92,7 +94,7 @@ fun HistorialScreen(
                     Text(it, color = MaterialTheme.colorScheme.error)
                 }
 
-                if (estado.pendientes.isNotEmpty()) {
+                if (permisos.puedeEvaluar() && estado.pendientes.isNotEmpty()) {
                     Text(
                         text = "Guardadas en el celular, esperando conexión:",
                         fontWeight = FontWeight.Bold,

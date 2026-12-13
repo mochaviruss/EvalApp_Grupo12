@@ -51,10 +51,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.evalapp_grupo12.data.Sincronizacion
 import com.example.evalapp_grupo12.logic.CalculadoraNota
+import com.example.evalapp_grupo12.logic.ResumenNotas
 import com.example.evalapp_grupo12.ui.components.MenuApp
 import com.example.evalapp_grupo12.viewmodel.ClimaViewModel
 import com.example.evalapp_grupo12.viewmodel.EvaluacionViewModel
 import com.example.evalapp_grupo12.viewmodel.EvaluarViewModel
+import com.example.evalapp_grupo12.viewmodel.RubricaViewModel
 import com.example.evalapp_grupo12.viewmodel.SesionViewModel
 
 @Composable
@@ -63,24 +65,34 @@ fun InicioScreen(
     sesionViewModel: SesionViewModel,
     evaluacionViewModel: EvaluacionViewModel,
     evaluarViewModel: EvaluarViewModel,
-    climaViewModel: ClimaViewModel
+    climaViewModel: ClimaViewModel,
+    rubricaViewModel: RubricaViewModel
 ) {
     val usuario by sesionViewModel.usuario.collectAsState()
     val estado by evaluacionViewModel.estado.collectAsStateWithLifecycle()
     val estadoClima by climaViewModel.estado.collectAsStateWithLifecycle()
+    val estadoRubricas by rubricaViewModel.estado.collectAsStateWithLifecycle()
     var mostrarAyuda by remember { mutableStateOf(false) }
     val contexto = LocalContext.current
 
     val subidas by remember { Sincronizacion.subidasTerminadas(contexto) }.collectAsState(initial = 0)
 
     val usuarioActual = usuario ?: return
+    val permisos = usuarioActual.permisos()
 
     LaunchedEffect(subidas) {
         evaluacionViewModel.cargarEvaluaciones()
     }
 
-    val aprobadas = estado.evaluaciones.count { CalculadoraNota.estaAprobado(it.nota) }
-    val ultimas = estado.evaluaciones.take(3)
+    LaunchedEffect(Unit) {
+        if (!permisos.puedeEvaluar()) {
+            rubricaViewModel.cargarRubricas()
+        }
+    }
+
+    val visibles = permisos.evaluacionesVisibles(estado.evaluaciones, usuarioActual.nombre)
+    val aprobadas = visibles.count { CalculadoraNota.estaAprobado(it.nota) }
+    val ultimas = visibles.take(3)
 
     MenuApp(navController, usuarioActual, "Inicio") {
         Column(
@@ -94,24 +106,27 @@ fun InicioScreen(
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
-            Text("Rol: ${usuarioActual.rol}")
+            Text("Rol: ${permisos.nombre}")
+            Text(permisos.descripcion(), style = MaterialTheme.typography.bodySmall)
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Button(
-                onClick = {
-                    evaluarViewModel.nuevaEvaluacion()
-                    navController.navigate("evaluar")
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(64.dp)
-            ) {
-                Icon(Icons.Filled.EditNote, contentDescription = null, modifier = Modifier.size(32.dp))
-                Text(" EVALUAR ALUMNO", style = MaterialTheme.typography.titleMedium)
+            if (permisos.puedeEvaluar()) {
+                Button(
+                    onClick = {
+                        evaluarViewModel.nuevaEvaluacion()
+                        navController.navigate("evaluar")
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(64.dp)
+                ) {
+                    Icon(Icons.Filled.EditNote, contentDescription = null, modifier = Modifier.size(32.dp))
+                    Text(" EVALUAR ALUMNO", style = MaterialTheme.typography.titleMedium)
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
 
             AnimatedVisibility(
                 visible = estado.pendientes.isNotEmpty(),
@@ -144,7 +159,7 @@ fun InicioScreen(
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ResumenCard("Evaluaciones", "${estado.evaluaciones.size}", Modifier.weight(1f))
+                ResumenCard("Evaluaciones", "${visibles.size}", Modifier.weight(1f))
                 ResumenCard("Aprobadas", "$aprobadas", Modifier.weight(1f))
             }
 
@@ -154,38 +169,87 @@ fun InicioScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.WbSunny, contentDescription = null)
-                        Text(" Clima para evaluar en terreno", fontWeight = FontWeight.Bold)
-                    }
+            if (!permisos.puedeEvaluar()) {
+                Text(
+                    text = "Mis notas por asignatura",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                val notasPorAsignatura = ResumenNotas.porAsignatura(visibles, estadoRubricas.rubricas)
 
-                    val clima = estadoClima.clima
+                if (notasPorAsignatura.isEmpty()) {
+                    Text("Todavía no tienes notas.")
+                }
 
-                    if (estadoClima.cargando) {
-                        CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                    } else if (estadoClima.error != null) {
-                        Text(estadoClima.error ?: "", color = MaterialTheme.colorScheme.error)
-                        TextButton(onClick = { climaViewModel.cargarClima() }) {
-                            Text("Reintentar")
+                for (notaAsignatura in notasPorAsignatura) {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(notaAsignatura.asignatura, fontWeight = FontWeight.Bold)
+                                Text(
+                                    text = "${notaAsignatura.cantidad} evaluación(es) · promedio",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                            Text(
+                                text = "${notaAsignatura.promedio}",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = if (CalculadoraNota.estaAprobado(notaAsignatura.promedio)) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.error
+                                }
+                            )
                         }
-                    } else if (clima != null) {
-                        Text("${clima.temperatura} °C - ${clima.descripcion}", style = MaterialTheme.typography.titleLarge)
-                        Text("Viento: ${clima.viento} km/h")
-                        Text(
-                            text = if (clima.aptoParaTerreno) "Apto para evaluar en terreno"
-                                   else "No se recomienda evaluar en terreno",
-                            fontWeight = FontWeight.Bold,
-                            color = if (clima.aptoParaTerreno) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.error
-                        )
-                        Text("Datos: Open-Meteo", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            if (permisos.puedeEvaluar()) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.WbSunny, contentDescription = null)
+                            Text(" Clima para evaluar en terreno", fontWeight = FontWeight.Bold)
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        val clima = estadoClima.clima
+
+                        if (estadoClima.cargando) {
+                            CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                        } else if (estadoClima.error != null) {
+                            Text(estadoClima.error ?: "", color = MaterialTheme.colorScheme.error)
+                            TextButton(onClick = { climaViewModel.cargarClima() }) {
+                                Text("Reintentar")
+                            }
+                        } else if (clima != null) {
+                            Text("${clima.temperatura} °C - ${clima.descripcion}", style = MaterialTheme.typography.titleLarge)
+                            Text("Viento: ${clima.viento} km/h")
+                            Text(
+                                text = if (clima.aptoParaTerreno) "Apto para evaluar en terreno"
+                                       else "No se recomienda evaluar en terreno",
+                                fontWeight = FontWeight.Bold,
+                                color = if (clima.aptoParaTerreno) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.error
+                            )
+                            Text("Datos: Open-Meteo", style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
             }
@@ -194,7 +258,7 @@ fun InicioScreen(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "Últimas evaluaciones",
+                    text = if (permisos.puedeEvaluar()) "Últimas evaluaciones" else "Mis últimas notas",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
@@ -205,7 +269,7 @@ fun InicioScreen(
             }
 
             if (ultimas.isEmpty()) {
-                Text("Aún no hay evaluaciones. Toca Evaluar alumno para empezar.")
+                Text("Aún no hay evaluaciones para mostrar.")
             }
 
             for (evaluacion in ultimas) {
@@ -253,11 +317,13 @@ fun InicioScreen(
                     .animateContentSize()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    TextButton(onClick = { mostrarAyuda = !mostrarAyuda }) {
-                        Text(if (mostrarAyuda) "Ocultar ayuda" else "¿Cómo usar EvalApp?")
+                    if (permisos.puedeEvaluar()) {
+                        TextButton(onClick = { mostrarAyuda = !mostrarAyuda }) {
+                            Text(if (mostrarAyuda) "Ocultar ayuda" else "¿Cómo usar EvalApp?")
+                        }
                     }
 
-                    if (mostrarAyuda) {
+                    if (mostrarAyuda && permisos.puedeEvaluar()) {
                         Text("1. Toca Evaluar alumno y elige el curso.")
                         Text("2. Marca al alumno, o a varios si es un trabajo en grupo.")
                         Text("3. Elige la rúbrica y toca Aplicar rúbrica.")

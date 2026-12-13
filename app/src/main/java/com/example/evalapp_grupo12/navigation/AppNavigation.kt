@@ -29,6 +29,7 @@ import com.example.evalapp_grupo12.ui.screens.InicioScreen
 import com.example.evalapp_grupo12.ui.screens.LoginScreen
 import com.example.evalapp_grupo12.ui.screens.RegistroScreen
 import com.example.evalapp_grupo12.ui.screens.RubricasScreen
+import com.example.evalapp_grupo12.ui.screens.UsuariosScreen
 import com.example.evalapp_grupo12.ui.screens.VisorScreen
 import com.example.evalapp_grupo12.viewmodel.AlumnoViewModel
 import com.example.evalapp_grupo12.viewmodel.ClimaViewModel
@@ -40,6 +41,7 @@ import com.example.evalapp_grupo12.viewmodel.LoginViewModel
 import com.example.evalapp_grupo12.viewmodel.RegistroViewModel
 import com.example.evalapp_grupo12.viewmodel.RubricaViewModel
 import com.example.evalapp_grupo12.viewmodel.SesionViewModel
+import com.example.evalapp_grupo12.viewmodel.UsuariosViewModel
 import com.example.evalapp_grupo12.viewmodel.VisorViewModel
 
 @Composable
@@ -89,13 +91,21 @@ fun AppNavigation() {
             RegistroScreen(navController, registroViewModel)
         }
         composable("inicio") {
-            InicioScreen(navController, sesionViewModel, evaluacionViewModel, evaluarViewModel, climaViewModel)
+            InicioScreen(navController, sesionViewModel, evaluacionViewModel, evaluarViewModel, climaViewModel, rubricaViewModel)
         }
         composable("evaluar") {
-            EvaluarScreen(navController, sesionViewModel, evaluarViewModel, alumnoViewModel, rubricaViewModel)
+            EvaluarScreen(
+                navController,
+                sesionViewModel,
+                evaluarViewModel,
+                alumnoViewModel,
+                rubricaViewModel,
+                documentoViewModel,
+                visorViewModel
+            )
         }
         composable("aplicar_rubrica") {
-            AplicarRubricaScreen(navController, sesionViewModel, evaluarViewModel)
+            AplicarRubricaScreen(navController, sesionViewModel, evaluarViewModel, documentoViewModel, visorViewModel)
         }
         composable("historial") {
             HistorialScreen(navController, sesionViewModel, evaluacionViewModel)
@@ -126,6 +136,12 @@ fun AppNavigation() {
         }
         composable("visor") {
             VisorScreen(navController, visorViewModel)
+        }
+        composable("usuarios") {
+            val usuariosViewModel: UsuariosViewModel = viewModel(
+                factory = UsuariosViewModel.Factory(usuarioRepository)
+            )
+            UsuariosScreen(navController, sesionViewModel, usuariosViewModel)
         }
         composable("cerrar_sesion") {
             CerrarSesionScreen(navController, sesionViewModel)

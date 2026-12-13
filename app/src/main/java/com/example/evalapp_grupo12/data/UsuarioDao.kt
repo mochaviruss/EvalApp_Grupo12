@@ -10,5 +10,11 @@ interface UsuarioDao {
 
     fun buscarUsuario(correo: String, clave: String): Usuario?
 
+    fun buscarPorCorreo(correo: String): Usuario?
+
+    fun listar(): List<Usuario>
+
     fun actualizar(usuario: Usuario)
+
+    fun eliminar(id: Int)
 }

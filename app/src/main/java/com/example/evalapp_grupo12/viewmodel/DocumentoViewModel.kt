@@ -54,6 +54,46 @@ class DocumentoViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    private val _documentoRubrica = MutableStateFlow<Documento?>(null)
+    val documentoRubrica: StateFlow<Documento?> = _documentoRubrica
+
+    fun cargarDocumentoDeRubrica(rubricaId: Long) {
+        _documentoRubrica.value = if (rubricaId == 0L) null else repository.obtenerDocumentoDeRubrica(rubricaId)
+    }
+
+    fun adjuntarARubrica(uri: Uri?, rubricaId: Long, rubricaNombre: String, usuarioId: Int) {
+        if (uri == null || rubricaId == 0L) return
+
+        try {
+            contexto.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        } catch (e: Exception) {
+        }
+
+        repository.quitarDocumentosDeRubrica(rubricaId)
+        repository.agregarDocumento(
+            Documento(
+                usuarioId = usuarioId,
+                titulo = "Rúbrica: $rubricaNombre",
+                tipo = Archivos.obtenerTipo(contexto, uri),
+                uri = uri.toString(),
+                rubricaId = rubricaId
+            )
+        )
+        cargarDocumentoDeRubrica(rubricaId)
+        _documentos.value = repository.obtenerDocumentos(usuarioId)
+        mostrarMensaje("Archivo de la rúbrica guardado")
+    }
+
+    fun usarDocumentoEnRubrica(documento: Documento, rubricaId: Long) {
+        if (rubricaId == 0L) return
+
+        repository.quitarDocumentosDeRubrica(rubricaId)
+        repository.asignarRubrica(documento.id, rubricaId)
+        cargarDocumentoDeRubrica(rubricaId)
+        _documentos.value = repository.obtenerDocumentos(documento.usuarioId)
+        mostrarMensaje("Documento asociado a la rúbrica")
+    }
+
     private val _formulario = MutableStateFlow(CargarUiState())
     val formulario: StateFlow<CargarUiState> = _formulario
 
