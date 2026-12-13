@@ -11,6 +11,7 @@ import com.example.evalapp_grupo12.model.Evaluacion
 import com.example.evalapp_grupo12.model.EvaluarUiState
 import com.example.evalapp_grupo12.model.Nivel
 import com.example.evalapp_grupo12.model.Rubrica
+import java.io.IOException
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -162,9 +163,11 @@ class EvaluarViewModel(private val repository: EvaluacionRepository) : ViewModel
         _estado.update { it.copy(procesando = true, error = null) }
 
         viewModelScope.launch {
+            var enviadas = 0
             try {
                 for (evaluacion in evaluaciones) {
                     repository.guardar(evaluacion)
+                    enviadas++
                 }
 
                 val mensaje = if (editando) {
@@ -177,6 +180,12 @@ class EvaluarViewModel(private val repository: EvaluacionRepository) : ViewModel
 
                 _estado.value = EvaluarUiState()
                 alTerminar(mensaje)
+            } catch (e: IOException) {
+                for (evaluacion in evaluaciones.drop(enviadas)) {
+                    repository.guardarPendiente(evaluacion)
+                }
+                _estado.value = EvaluarUiState()
+                alTerminar("Sin conexión: la evaluación quedó guardada en el celular y se subirá sola cuando vuelva la conexión.")
             } catch (e: Exception) {
                 _estado.update {
                     it.copy(procesando = false, error = "No se pudo enviar la evaluación. Revisa que el microservicio esté encendido.")

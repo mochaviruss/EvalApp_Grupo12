@@ -10,7 +10,8 @@ import org.junit.Test
 class RubricaRepositoryTest {
 
     private val api = FakeApiService()
-    private val repository = RubricaRepository(api)
+    private val local = FakeLocalDao()
+    private val repository = RubricaRepository(api, local)
 
     @Test
     fun listarTraeLasRubricasDelMicroservicio() = runBlocking {
@@ -55,5 +56,14 @@ class RubricaRepositoryTest {
         repository.eliminar(7)
 
         assertTrue(api.rubricas.isEmpty())
+    }
+
+    @Test
+    fun listarGuardaUnaCopiaEnElCelular() = runBlocking {
+        api.rubricas[7] = DatosPrueba.rubrica
+
+        repository.listar()
+
+        assertEquals(listOf(DatosPrueba.rubrica), repository.listarGuardadas())
     }
 }

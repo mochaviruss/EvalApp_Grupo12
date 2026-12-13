@@ -9,6 +9,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.evalapp_grupo12.data.AlumnoRepository
 import com.example.evalapp_grupo12.data.ClimaRepository
 import com.example.evalapp_grupo12.data.EvaluacionRepository
+import com.example.evalapp_grupo12.data.LocalDaoSQLite
 import com.example.evalapp_grupo12.data.RetrofitClient
 import com.example.evalapp_grupo12.data.RubricaRepository
 import com.example.evalapp_grupo12.data.UsuarioDaoSQLite
@@ -51,15 +52,16 @@ fun AppNavigation() {
     val visorViewModel: VisorViewModel = viewModel()
 
     val usuarioRepository = UsuarioRepository(UsuarioDaoSQLite(contexto))
+    val localDao = LocalDaoSQLite(contexto)
 
     val alumnoViewModel: AlumnoViewModel = viewModel(
-        factory = AlumnoViewModel.Factory(AlumnoRepository(RetrofitClient.api))
+        factory = AlumnoViewModel.Factory(AlumnoRepository(RetrofitClient.api, localDao))
     )
     val rubricaViewModel: RubricaViewModel = viewModel(
-        factory = RubricaViewModel.Factory(RubricaRepository(RetrofitClient.api))
+        factory = RubricaViewModel.Factory(RubricaRepository(RetrofitClient.api, localDao))
     )
 
-    val evaluacionRepository = EvaluacionRepository(RetrofitClient.api)
+    val evaluacionRepository = EvaluacionRepository(RetrofitClient.api, localDao)
     val evaluarViewModel: EvaluarViewModel = viewModel(
         factory = EvaluarViewModel.Factory(evaluacionRepository)
     )

@@ -19,6 +19,7 @@ import org.junit.Test
 class AlumnoViewModelTest {
 
     private val api = FakeApiService()
+    private val local = FakeLocalDao()
 
     @Before
     fun preparar() {
@@ -30,7 +31,7 @@ class AlumnoViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun crearViewModel() = AlumnoViewModel(AlumnoRepository(api))
+    private fun crearViewModel() = AlumnoViewModel(AlumnoRepository(api, local))
 
     @Test
     fun alCrearseCargaLosAlumnosYLosCursos() {
@@ -163,5 +164,26 @@ class AlumnoViewModelTest {
 
         assertNull(viewModel.estado.value.error)
         assertEquals(1, viewModel.estado.value.alumnos.size)
+    }
+
+    @Test
+    fun sinConexionMuestraLosAlumnosGuardadosEnElCelular() {
+        local.alumnos = listOf(DatosPrueba.camila, DatosPrueba.matias)
+        api.servidorApagado = true
+
+        val estado = crearViewModel().estado.value
+
+        assertEquals(2, estado.alumnos.size)
+        assertEquals(listOf("Sección A", "Sección B"), estado.cursos)
+        assertEquals("Sin conexión: se muestran los alumnos guardados en el celular.", estado.error)
+    }
+
+    @Test
+    fun alCargarConConexionGuardaLosAlumnosEnElCelular() {
+        api.alumnos[1] = DatosPrueba.camila
+
+        crearViewModel()
+
+        assertEquals(listOf(DatosPrueba.camila), local.alumnos)
     }
 }

@@ -29,6 +29,7 @@ import org.junit.Test
 class FactoryTest {
 
     private val api = FakeApiService()
+    private val local = FakeLocalDao()
     private val usuarios = UsuarioRepository(FakeUsuarioDao())
 
     @Before
@@ -43,10 +44,10 @@ class FactoryTest {
 
     @Test
     fun cadaFactoryCreaSuViewModel() {
-        assertNotNull(AlumnoViewModel.Factory(AlumnoRepository(api)).create(AlumnoViewModel::class.java))
-        assertNotNull(RubricaViewModel.Factory(RubricaRepository(api)).create(RubricaViewModel::class.java))
-        assertNotNull(EvaluarViewModel.Factory(EvaluacionRepository(api)).create(EvaluarViewModel::class.java))
-        assertNotNull(EvaluacionViewModel.Factory(EvaluacionRepository(api)).create(EvaluacionViewModel::class.java))
+        assertNotNull(AlumnoViewModel.Factory(AlumnoRepository(api, local)).create(AlumnoViewModel::class.java))
+        assertNotNull(RubricaViewModel.Factory(RubricaRepository(api, local)).create(RubricaViewModel::class.java))
+        assertNotNull(EvaluarViewModel.Factory(EvaluacionRepository(api, local)).create(EvaluarViewModel::class.java))
+        assertNotNull(EvaluacionViewModel.Factory(EvaluacionRepository(api, local)).create(EvaluacionViewModel::class.java))
         assertNotNull(ClimaViewModel.Factory(ClimaRepository(FakeClimaApiService())).create(ClimaViewModel::class.java))
         assertNotNull(LoginViewModel.Factory(usuarios).create(LoginViewModel::class.java))
         assertNotNull(RegistroViewModel.Factory(usuarios).create(RegistroViewModel::class.java))
@@ -57,10 +58,10 @@ class FactoryTest {
     fun unaFactoryNoCreaOtroViewModel() {
         val otro = SesionViewModel::class.java
 
-        assertThrows(IllegalArgumentException::class.java) { AlumnoViewModel.Factory(AlumnoRepository(api)).create(otro) }
-        assertThrows(IllegalArgumentException::class.java) { RubricaViewModel.Factory(RubricaRepository(api)).create(otro) }
-        assertThrows(IllegalArgumentException::class.java) { EvaluarViewModel.Factory(EvaluacionRepository(api)).create(otro) }
-        assertThrows(IllegalArgumentException::class.java) { EvaluacionViewModel.Factory(EvaluacionRepository(api)).create(otro) }
+        assertThrows(IllegalArgumentException::class.java) { AlumnoViewModel.Factory(AlumnoRepository(api, local)).create(otro) }
+        assertThrows(IllegalArgumentException::class.java) { RubricaViewModel.Factory(RubricaRepository(api, local)).create(otro) }
+        assertThrows(IllegalArgumentException::class.java) { EvaluarViewModel.Factory(EvaluacionRepository(api, local)).create(otro) }
+        assertThrows(IllegalArgumentException::class.java) { EvaluacionViewModel.Factory(EvaluacionRepository(api, local)).create(otro) }
         assertThrows(IllegalArgumentException::class.java) { ClimaViewModel.Factory(ClimaRepository(FakeClimaApiService())).create(otro) }
         assertThrows(IllegalArgumentException::class.java) { LoginViewModel.Factory(usuarios).create(otro) }
         assertThrows(IllegalArgumentException::class.java) { RegistroViewModel.Factory(usuarios).create(otro) }
