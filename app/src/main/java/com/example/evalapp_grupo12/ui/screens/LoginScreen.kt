@@ -120,6 +120,10 @@ fun LoginScreen(
             Text("¿No tienes cuenta? Regístrate")
         }
 
+        TextButton(onClick = { navController.navigate("recuperar_clave") }) {
+            Text("¿Olvidaste tu contraseña?")
+        }
+
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = "Usuarios de prueba (contraseña demo123):\n" +
