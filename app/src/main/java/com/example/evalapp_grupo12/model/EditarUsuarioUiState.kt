@@ -3,7 +3,7 @@ package com.example.evalapp_grupo12.model
 data class EditarUsuarioUiState(
     val nombre: String = "",
     val clave: String = "",
-    val rol: String = "",
+    val foto: String = "",
     val errores: EditarUsuarioErrores = EditarUsuarioErrores()
 )
 

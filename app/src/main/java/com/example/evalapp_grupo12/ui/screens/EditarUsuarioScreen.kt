@@ -1,6 +1,10 @@
 package com.example.evalapp_grupo12.ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,13 +18,15 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -28,14 +34,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
+import com.example.evalapp_grupo12.ui.components.ImagenPerfil
+import com.example.evalapp_grupo12.utils.Fotos
 import com.example.evalapp_grupo12.viewmodel.EditarUsuarioViewModel
 import com.example.evalapp_grupo12.viewmodel.SesionViewModel
+import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,6 +60,43 @@ fun EditarUsuarioScreen(
     val usuario by sesionViewModel.usuario.collectAsState()
     val estado by viewModel.estado.collectAsState()
     val contexto = LocalContext.current
+    var archivoFoto by remember { mutableStateOf<File?>(null) }
+
+    val camara = rememberLauncherForActivityResult(
+        ActivityResultContracts.TakePicture()
+    ) { exito ->
+        val archivo = archivoFoto
+        if (exito && archivo != null) {
+            viewModel.onFotoChange(archivo.absolutePath)
+        }
+    }
+
+    fun abrirCamara() {
+        val archivo = Fotos.crearArchivo(contexto)
+        archivoFoto = archivo
+        camara.launch(Fotos.uriDeArchivo(contexto, archivo))
+    }
+
+    val permisoCamara = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { concedido ->
+        if (concedido) {
+            abrirCamara()
+        } else {
+            Toast.makeText(contexto, "Permiso de cámara denegado", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val galeria = rememberLauncherForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            val ruta = Fotos.copiarDesdeGaleria(contexto, uri)
+            if (ruta != null) {
+                viewModel.onFotoChange(ruta)
+            }
+        }
+    }
 
     val usuarioActual = usuario ?: return
 
@@ -72,9 +122,35 @@ fun EditarUsuarioScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            ImagenPerfil(estado.foto, 120.dp)
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = {
+                    val permisoConcedido = ContextCompat.checkSelfPermission(
+                        contexto,
+                        Manifest.permission.CAMERA
+                    ) == PackageManager.PERMISSION_GRANTED
+
+                    if (permisoConcedido) {
+                        abrirCamara()
+                    } else {
+                        permisoCamara.launch(Manifest.permission.CAMERA)
+                    }
+                }) {
+                    Icon(Icons.Filled.PhotoCamera, contentDescription = null)
+                    Text(" Cámara")
+                }
+                OutlinedButton(onClick = { galeria.launch("image/*") }) {
+                    Icon(Icons.Filled.PhotoLibrary, contentDescription = null)
+                    Text(" Galería")
+                }
+            }
+
             Text("Correo: ${usuarioActual.correo}")
+            Text("Rol: ${usuarioActual.rol} (solo un administrador puede cambiarlo)", style = MaterialTheme.typography.bodySmall)
 
             OutlinedTextField(
                 value = estado.nombre,
@@ -112,22 +188,6 @@ fun EditarUsuarioScreen(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-
-            Text("Rol", style = MaterialTheme.typography.titleMedium)
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(
-                    selected = estado.rol == "Docente",
-                    onClick = { viewModel.onRolChange("Docente") }
-                )
-                Text("Docente")
-
-                RadioButton(
-                    selected = estado.rol == "Instructor",
-                    onClick = { viewModel.onRolChange("Instructor") }
-                )
-                Text("Instructor")
-            }
 
             Button(
                 onClick = {

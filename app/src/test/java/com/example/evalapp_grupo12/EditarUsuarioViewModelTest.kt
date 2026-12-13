@@ -20,7 +20,7 @@ class EditarUsuarioViewModelTest {
 
         assertEquals("Docente Demo", viewModel.estado.value.nombre)
         assertEquals("demo123", viewModel.estado.value.clave)
-        assertEquals("Docente", viewModel.estado.value.rol)
+        assertEquals("", viewModel.estado.value.foto)
     }
 
     @Test
@@ -47,12 +47,13 @@ class EditarUsuarioViewModelTest {
         viewModel.cargarDatos(docente)
         viewModel.onNombreChange("Docente Nuevo")
         viewModel.onClaveChange("nueva123")
-        viewModel.onRolChange("Instructor")
+        viewModel.onFotoChange("/fotos/perfil_1.jpg")
 
         val editado = viewModel.guardarCambios(docente)
 
         assertEquals("Docente Nuevo", editado?.nombre)
-        assertEquals("Instructor", dao.usuarios[0].rol)
+        assertEquals("/fotos/perfil_1.jpg", dao.usuarios[0].foto)
+        assertEquals("Docente", dao.usuarios[0].rol)
         assertEquals("nueva123", dao.usuarios[0].clave)
         assertEquals("docente@demo.cl", dao.usuarios[0].correo)
     }

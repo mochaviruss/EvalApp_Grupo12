@@ -27,6 +27,7 @@ import com.example.evalapp_grupo12.ui.screens.EvaluarScreen
 import com.example.evalapp_grupo12.ui.screens.HistorialScreen
 import com.example.evalapp_grupo12.ui.screens.InicioScreen
 import com.example.evalapp_grupo12.ui.screens.LoginScreen
+import com.example.evalapp_grupo12.ui.screens.RecuperarClaveScreen
 import com.example.evalapp_grupo12.ui.screens.RegistroScreen
 import com.example.evalapp_grupo12.ui.screens.RubricasScreen
 import com.example.evalapp_grupo12.ui.screens.UsuariosScreen
@@ -38,6 +39,7 @@ import com.example.evalapp_grupo12.viewmodel.EditarUsuarioViewModel
 import com.example.evalapp_grupo12.viewmodel.EvaluacionViewModel
 import com.example.evalapp_grupo12.viewmodel.EvaluarViewModel
 import com.example.evalapp_grupo12.viewmodel.LoginViewModel
+import com.example.evalapp_grupo12.viewmodel.RecuperarClaveViewModel
 import com.example.evalapp_grupo12.viewmodel.RegistroViewModel
 import com.example.evalapp_grupo12.viewmodel.RubricaViewModel
 import com.example.evalapp_grupo12.viewmodel.SesionViewModel
@@ -89,6 +91,12 @@ fun AppNavigation() {
         composable("registro") {
             val registroViewModel: RegistroViewModel = viewModel(factory = RegistroViewModel.Factory(usuarioRepository))
             RegistroScreen(navController, registroViewModel)
+        }
+        composable("recuperar_clave") {
+            val recuperarClaveViewModel: RecuperarClaveViewModel = viewModel(
+                factory = RecuperarClaveViewModel.Factory(usuarioRepository)
+            )
+            RecuperarClaveScreen(navController, recuperarClaveViewModel)
         }
         composable("inicio") {
             InicioScreen(navController, sesionViewModel, evaluacionViewModel, evaluarViewModel, climaViewModel, rubricaViewModel)

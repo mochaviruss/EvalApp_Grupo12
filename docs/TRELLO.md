@@ -18,3 +18,15 @@ Mitad y mitad: Ian hace la primera parte y George la segunda. Los dos tienen tar
 | 10 | Llave .jks, APK firmado, pruebas de las Factory, README y documentación | George |
 | 11 | Video de presentación para el cliente | Ian y George |
 | 12 | Preparar defensa individual | Ian y George |
+
+## Evaluación Final Transversal
+
+Retroalimentación del profe: pasar la base de datos a Neon, poder evaluar sin conexión y subir solo cuando vuelve, y juntar los documentos con la evaluación. Además la pauta pide 4 roles, recuperar contraseña y 2 recursos nativos.
+
+| N° | Tarjeta | Integrante |
+|---|---|---|
+| 13 | Microservicio: pasar la base de datos de H2 a Neon (PostgreSQL en la nube) | Ian |
+| 14 | Modo sin conexión: copia en SQLite, evaluaciones pendientes y subida automática con WorkManager + pruebas | Ian |
+| 15 | Subir la rúbrica en PDF o Word y crear rúbrica desde Evaluar, y 4 roles con permisos (herencia y polimorfismo) + pruebas | Ian |
+| 16 | Recuperar contraseña, foto de perfil con cámara y galería, README y documentación + pruebas | Ian |
+| 17 | APK firmado final y capturas | Ian |

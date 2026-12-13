@@ -21,7 +21,7 @@ class EditarUsuarioViewModel(private val repository: UsuarioRepository) : ViewMo
         _estado.value = EditarUsuarioUiState(
             nombre = usuario.nombre,
             clave = usuario.clave,
-            rol = usuario.rol
+            foto = usuario.foto
         )
     }
 
@@ -33,8 +33,8 @@ class EditarUsuarioViewModel(private val repository: UsuarioRepository) : ViewMo
         _estado.update { it.copy(clave = valor, errores = it.errores.copy(clave = null)) }
     }
 
-    fun onRolChange(valor: String) {
-        _estado.update { it.copy(rol = valor) }
+    fun onFotoChange(ruta: String) {
+        _estado.update { it.copy(foto = ruta) }
     }
 
     fun validarFormulario(): Boolean {
@@ -61,7 +61,7 @@ class EditarUsuarioViewModel(private val repository: UsuarioRepository) : ViewMo
         val usuarioEditado = usuarioActual.copy(
             nombre = estadoActual.nombre,
             clave = estadoActual.clave,
-            rol = estadoActual.rol
+            foto = estadoActual.foto
         )
         repository.actualizar(usuarioEditado)
         return usuarioEditado
